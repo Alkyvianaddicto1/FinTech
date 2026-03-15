@@ -1,14 +1,17 @@
 import React from 'react';
-import { StatusBar } from 'react-native';
+import { StatusBar, LogBox } from 'react-native';
 import AppNavigator from '@/src/navigation/AppNavigator';
 
-const Index = () => {
+// Suppress the React Native Web deprecation warning
+LogBox.ignoreLogs([
+  'props.pointerEvents is deprecated',
+]);
+
+export default function App() {
   return (
     <>
       <StatusBar barStyle="light-content" backgroundColor="#121212" />
       <AppNavigator />
     </>
   );
-};
-
-export default Index;
+}
