@@ -1,33 +1,42 @@
-// Simple AdMob hooks for MVP; replace test IDs with real ones in production.
-import { AdMobBanner, AdMobInterstitial, AdMobRewarded } from 'expo-ads-admob';
+import { 
+  InterstitialAd, 
+  RewardedAd, 
+  BannerAd, 
+  TestIds, 
+  AdEventType, 
+  MobileAds,
+  BannerAdSize
+} from 'react-native-google-mobile-ads';
+
+// Initialize the SDK
+MobileAds().initialize();
 
 export const ENABLE_ADS = true;
 
-export const BANNER_AD_UNIT_ID = 'ca-app-pub-3940256099942544/6300978111'; // test banner
-export const INTERSTITIAL_AD_UNIT_ID = 'ca-app-pub-3940256099942544/1033173712'; // test interstitial
-export const REWARDED_AD_UNIT_ID = 'ca-app-pub-3940256099942544/5224354917'; // test rewarded
-
-export { AdMobBanner };
+// Use Test IDs in development, your real IDs in production
+export const INTERSTITIAL_ID = __DEV__ ? TestIds.INTERSTITIAL : 'your-real-id';
+export const REWARDED_ID = __DEV__ ? TestIds.REWARDED : 'your-real-id';
 
 export async function showInterstitialIfEnabled() {
   if (!ENABLE_ADS) return;
-  try {
-    await AdMobInterstitial.setAdUnitID(INTERSTITIAL_AD_UNIT_ID);
-    await AdMobInterstitial.requestAdAsync();
-    await AdMobInterstitial.showAdAsync();
-  } catch {
-    // ignore failures in MVP
-  }
+
+  const interstitial = InterstitialAd.createForAdRequest(INTERSTITIAL_ID);
+  
+  interstitial.addAdEventListener(AdEventType.LOADED, () => {
+    interstitial.show();
+  });
+
+  interstitial.load();
 }
 
 export async function showRewardedIfEnabled() {
   if (!ENABLE_ADS) return;
-  try {
-    await AdMobRewarded.setAdUnitID(REWARDED_AD_UNIT_ID);
-    await AdMobRewarded.requestAdAsync();
-    await AdMobRewarded.showAdAsync();
-  } catch {
-    // ignore failures in MVP
-  }
-}
 
+  const rewarded = RewardedAd.createForAdRequest(REWARDED_ID);
+
+  rewarded.addAdEventListener(AdEventType.LOADED, () => {
+    rewarded.show();
+  });
+
+  rewarded.load();
+}

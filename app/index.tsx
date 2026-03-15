@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Dimensions, FlatList, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/src/components/ThemedText';
+import { ThemedView } from '@/src/components/ThemedView';
 import { LessonCard } from '@/src/components/LessonCard';
 import { useLessonStore } from '@/src/store/lessonStore';
 import { AdMobBanner, ENABLE_ADS, BANNER_AD_UNIT_ID } from '@/src/services/adService';

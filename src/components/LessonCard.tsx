@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { ThemedText } from '@/src/components/ThemedText';
+import { ThemedView } from '@/src/components/ThemedView';
 import type { Lesson } from '@/src/store/lessonStore';
 
 type Props = {
