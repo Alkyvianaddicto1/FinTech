@@ -1,5 +1,4 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { RootStackParamList } from '../types';
@@ -54,7 +53,6 @@ const MainTabs = () => {
 // 2. Define the Root Stack that wraps everything
 const AppNavigator = () => {
   return (
-    <NavigationContainer>
       <Stack.Navigator 
         initialRouteName="Splash"
         screenOptions={{ 
@@ -75,7 +73,6 @@ const AppNavigator = () => {
           options={{ presentation: 'fullScreenModal' }} 
         />
       </Stack.Navigator>
-    </NavigationContainer>
   );
 };
 

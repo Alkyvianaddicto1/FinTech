@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import ProgressBar from './ProgressBar';
 import { Lesson } from '../types';
 
 const { height, width } = Dimensions.get('window');
@@ -7,31 +8,34 @@ const { height, width } = Dimensions.get('window');
 interface LessonCardProps {
   lesson: Lesson;
   onComplete: () => void;
+  categoryProgress: number; // Pass progress here (e.g., 60 for 60%)
 }
 
-const LessonCard: React.FC<LessonCardProps> = ({ lesson, onComplete }) => {
+const LessonCard: React.FC<LessonCardProps> = ({ lesson, onComplete, categoryProgress }) => {
   return (
     <View style={styles.container}>
-      <View style={styles.contentContainer}>
-        <Text style={styles.category}>{lesson.category.toUpperCase()}</Text>
+      {/* Category Header with Progress Bar */}
+      <View style={styles.headerContainer}>
+        <View style={styles.row}>
+          <Text style={styles.categoryText}>{lesson.category}</Text>
+          <Text style={styles.arrow}>→</Text>
+        </View>
+        <ProgressBar progress={categoryProgress} />
+      </View>
+
+      <View style={styles.contentBody}>
         <Text style={styles.title}>{lesson.title}</Text>
-        
-        {lesson.image_url && (
-          <Image source={{ uri: lesson.image_url }} style={styles.image} />
-        )}
-        
         <Text style={styles.content}>{lesson.content}</Text>
         
         {lesson.example && (
           <View style={styles.exampleBox}>
-            <Text style={styles.exampleTitle}>Example:</Text>
             <Text style={styles.exampleText}>{lesson.example}</Text>
           </View>
         )}
       </View>
 
       <TouchableOpacity style={styles.actionButton} onPress={onComplete}>
-        <Text style={styles.actionText}>Take Quiz & Earn Points</Text>
+        <Text style={styles.actionText}>Continue Learning</Text>
       </TouchableOpacity>
     </View>
   );
@@ -39,69 +43,72 @@ const LessonCard: React.FC<LessonCardProps> = ({ lesson, onComplete }) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: height, 
+    height: height,
     width: width,
-    backgroundColor: '#121212',
-    padding: 20,
-    justifyContent: 'center',
+    backgroundColor: '#D8B8B8', // Matching the muted pinkish tone from your screenshot
+    padding: 25,
+    justifyContent: 'space-between',
   },
-  contentContainer: {
+  headerContainer: {
+    marginTop: 50,
+    backgroundColor: 'rgba(255,255,255,0.2)', // Subtle overlay
+    padding: 15,
+    borderRadius: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  categoryText: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: '#121212',
+    fontFamily: 'serif', // Matching the classic font style in your image
+  },
+  arrow: {
+    fontSize: 22,
+    color: '#121212',
+  },
+  contentBody: {
     flex: 1,
     justifyContent: 'center',
-  },
-  category: {
-    color: '#00E676',
-    fontWeight: 'bold',
-    marginBottom: 10,
-    letterSpacing: 1,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 20,
-  },
-  image: {
-    width: '100%',
-    height: 200,
-    borderRadius: 8,
-    marginBottom: 20,
-    backgroundColor: '#333',
+    color: '#121212',
+    marginBottom: 15,
   },
   content: {
     fontSize: 18,
-    color: '#E0E0E0',
-    lineHeight: 26,
-    marginBottom: 20,
+    color: '#333',
+    lineHeight: 24,
   },
   exampleBox: {
-    backgroundColor: '#1E1E1E',
+    marginTop: 20,
     padding: 15,
+    backgroundColor: 'rgba(0,0,0,0.05)',
     borderRadius: 8,
     borderLeftWidth: 4,
-    borderLeftColor: '#00E676',
-  },
-  exampleTitle: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    marginBottom: 5,
+    borderLeftColor: '#121212',
   },
   exampleText: {
-    color: '#B0B0B0',
-    fontSize: 16,
+    fontStyle: 'italic',
+    color: '#444',
   },
   actionButton: {
-    backgroundColor: '#00E676',
+    backgroundColor: '#121212',
     padding: 18,
-    borderRadius: 30,
+    borderRadius: 12,
     alignItems: 'center',
     marginBottom: 40,
   },
   actionText: {
-    color: '#000',
+    color: '#FFF',
     fontWeight: 'bold',
     fontSize: 16,
-  }
+  },
 });
 
 export default LessonCard;

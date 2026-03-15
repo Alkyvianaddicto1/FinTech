@@ -1,91 +1,98 @@
-import React, { useState, useEffect } from 'react';
-import { View, FlatList, StyleSheet, ActivityIndicator, ListRenderItem } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import LessonCard from '../components/LessonCard';
-import { Lesson, RootStackParamList } from '../types';
+import { RootStackParamList } from '../types';
+import ProgressBar from '../components/ProgressBar';
 
-// Type the navigation prop for this specific screen
-type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
+type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'MainTabs'>;
 
-interface HomeScreenProps {
+interface Props {
   navigation: HomeScreenNavigationProp;
 }
 
-const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+// Defining the categories for the Dashboard
+const CATEGORIES = [
+  { id: '1', title: 'Budgeting', progress: 80 },
+  { id: '2', title: 'Saving Money', progress: 45 },
+  { id: '3', title: 'Investing Basis', progress: 10 },
+  { id: '4', title: 'Debt Management', progress: 0 },
+  { id: '5', title: 'Crypto & Digital Finance', progress: 0 },
+];
 
-  useEffect(() => {
-    const fetchLessons = async () => {
-      // Mock data structured to match the Lesson interface
-      const mockData: Lesson[] = [
-        {
-          id: '1',
-          category: 'Investing',
-          title: 'What is Compound Interest?',
-          content: 'Money earns interest, and that interest earns more interest over time.',
-          example: '$1000 invested at 10%\nYear 1 → $1100\nYear 2 → $1210',
-        },
-        {
-          id: '2',
-          category: 'Saving',
-          title: 'Why Saving 10% Matters',
-          content: 'If you save 10% of your income consistently, you build financial resilience.',
-          example: 'Salary: $1000\nSave: $100 monthly\n$1200 yearly',
-        }
-      ];
-      setLessons(mockData);
-      setLoading(false);
-    };
-
-    fetchLessons();
-  }, []);
-
-  const handleCompleteLesson = (lessonId: string) => {
-    navigation.navigate('QuizScreen', { lessonId });
+const HomeScreen: React.FC<Props> = ({ navigation }) => {
+  
+  const handleSelectCategory = (categoryId: string) => {
+    // Navigate to a "LearningPath" screen (we will create this next)
+    // For now, let's assume it goes to a screen that lists the 60-second lessons
+    console.log("Selected Category:", categoryId);
+    // navigation.navigate('LearningPath', { categoryId }); 
   };
 
-  const renderItem: ListRenderItem<Lesson> = ({ item }) => (
-    <LessonCard 
-      lesson={item} 
-      onComplete={() => handleCompleteLesson(item.id)} 
-    />
-  );
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#00E676" />
-      </View>
-    );
-  }
-
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={lessons}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        pagingEnabled 
-        showsVerticalScrollIndicator={false}
-        snapToAlignment="start"
-        decelerationRate="fast"
-      />
-    </View>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Text style={styles.header}>What do you want to learn today?</Text>
+      
+      {CATEGORIES.map((item) => (
+        <TouchableOpacity 
+          key={item.id} 
+          style={styles.categoryCard}
+          onPress={() => handleSelectCategory(item.id)}
+          activeOpacity={0.7}
+        >
+          <View style={styles.cardTop}>
+            <Text style={styles.categoryTitle}>{item.title}</Text>
+            <Text style={styles.arrow}>→</Text>
+          </View>
+          <ProgressBar progress={item.progress} />
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#121212', // Back to a dark theme, or use #D8B8B8 for the pinkish tone
   },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
+  content: {
+    padding: 20,
+    paddingTop: 60,
+  },
+  header: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#FFF',
+    marginBottom: 30,
+    fontFamily: 'serif',
+  },
+  categoryCard: {
+    backgroundColor: '#D8B8B8', // Matches your screenshot
+    padding: 20,
+    borderRadius: 15,
+    marginBottom: 20,
+    elevation: 3, // Shadow for Android
+    shadowColor: '#000', // Shadow for iOS
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  cardTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#000',
-  }
+    marginBottom: 10,
+  },
+  categoryTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#121212',
+    fontFamily: 'serif',
+  },
+  arrow: {
+    fontSize: 20,
+    color: '#121212',
+  },
 });
 
 export default HomeScreen;

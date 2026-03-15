@@ -12,7 +12,10 @@ export interface Lesson {
 export type RootStackParamList = {
   Splash: undefined;
   Auth: undefined;
-  MainTabs: undefined; // Replaces 'Home' as the main entry point
+  MainTabs: undefined; // This contains Home, Bookmarks, Profile
+  Home: undefined; 
+  LearningPath: { categoryId: string; categoryName: string };
+  LessonView: { lessonId: string; title: string };
   QuizScreen: { lessonId: string };
 };
 
