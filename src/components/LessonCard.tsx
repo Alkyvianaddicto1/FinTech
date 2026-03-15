@@ -1,79 +1,107 @@
-import { Image } from 'expo-image';
-import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, Dimensions, Image, TouchableOpacity } from 'react-native';
+import { Lesson } from '../types';
 
-import { ThemedText } from '@/src/components/ThemedText';
-import { ThemedView } from '@/src/components/ThemedView';
-import type { Lesson } from '@/src/store/lessonStore';
+const { height, width } = Dimensions.get('window');
 
-type Props = {
+interface LessonCardProps {
   lesson: Lesson;
-  onPress: () => void;
-  isPremiumUnlocked?: boolean;
-};
-
-export function LessonCard({ lesson, onPress, isPremiumUnlocked }: Props) {
-  const locked = lesson.is_premium && !isPremiumUnlocked;
-
-  const handlePress = () => {
-    if (locked) {
-      Alert.alert(
-        'Premium lesson',
-        'This is a premium lesson. Subscribe to unlock all advanced content.'
-      );
-      return;
-    }
-    onPress();
-  };
-
-  return (
-    <TouchableOpacity style={styles.touchable} activeOpacity={0.9} onPress={handlePress}>
-      <ThemedView style={styles.card}>
-        {lesson.image_url ? (
-          <Image source={{ uri: lesson.image_url }} style={styles.image} contentFit="cover" />
-        ) : null}
-        <View style={styles.content}>
-          <ThemedText type="subtitle" numberOfLines={2}>
-            {lesson.title}
-          </ThemedText>
-          <ThemedText numberOfLines={3}>{lesson.content.explanation}</ThemedText>
-          <View style={styles.metaRow}>
-            <ThemedText type="defaultSemiBold">
-              {lesson.duration_sec}
-              s
-            </ThemedText>
-            <ThemedText>{lesson.category}</ThemedText>
-            {lesson.is_premium ? (
-              <ThemedText type="defaultSemiBold">{locked ? 'Locked' : 'Premium'}</ThemedText>
-            ) : null}
-          </View>
-        </View>
-      </ThemedView>
-    </TouchableOpacity>
-  );
+  onComplete: () => void;
 }
 
+const LessonCard: React.FC<LessonCardProps> = ({ lesson, onComplete }) => {
+  return (
+    <View style={styles.container}>
+      <View style={styles.contentContainer}>
+        <Text style={styles.category}>{lesson.category.toUpperCase()}</Text>
+        <Text style={styles.title}>{lesson.title}</Text>
+        
+        {lesson.image_url && (
+          <Image source={{ uri: lesson.image_url }} style={styles.image} />
+        )}
+        
+        <Text style={styles.content}>{lesson.content}</Text>
+        
+        {lesson.example && (
+          <View style={styles.exampleBox}>
+            <Text style={styles.exampleTitle}>Example:</Text>
+            <Text style={styles.exampleText}>{lesson.example}</Text>
+          </View>
+        )}
+      </View>
+
+      <TouchableOpacity style={styles.actionButton} onPress={onComplete}>
+        <Text style={styles.actionText}>Take Quiz & Earn Points</Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
-  touchable: {
-    flex: 1,
+  container: {
+    height: height, 
+    width: width,
+    backgroundColor: '#121212',
+    padding: 20,
+    justifyContent: 'center',
   },
-  card: {
+  contentContainer: {
     flex: 1,
-    borderRadius: 16,
-    overflow: 'hidden',
+    justifyContent: 'center',
+  },
+  category: {
+    color: '#00E676',
+    fontWeight: 'bold',
+    marginBottom: 10,
+    letterSpacing: 1,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 20,
   },
   image: {
     width: '100%',
-    height: 220,
+    height: 200,
+    borderRadius: 8,
+    marginBottom: 20,
+    backgroundColor: '#333',
   },
   content: {
-    padding: 16,
-    gap: 8,
+    fontSize: 18,
+    color: '#E0E0E0',
+    lineHeight: 26,
+    marginBottom: 20,
   },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 4,
+  exampleBox: {
+    backgroundColor: '#1E1E1E',
+    padding: 15,
+    borderRadius: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: '#00E676',
   },
+  exampleTitle: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  exampleText: {
+    color: '#B0B0B0',
+    fontSize: 16,
+  },
+  actionButton: {
+    backgroundColor: '#00E676',
+    padding: 18,
+    borderRadius: 30,
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  actionText: {
+    color: '#000',
+    fontWeight: 'bold',
+    fontSize: 16,
+  }
 });
 
-
+export default LessonCard;
