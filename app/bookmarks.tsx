@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Dimensions, FlatList, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { ThemedText } from '@/src/components/ThemedText';
+import { ThemedView } from '@/src/components/ThemedView';
 import { LessonCard } from '@/src/components/LessonCard';
 import type { Lesson } from '@/src/store/lessonStore';
 import { fetchBookmarkedLessons } from '@/src/services/bookmarks';

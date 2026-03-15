@@ -3,6 +3,12 @@
     "name": "FinTech",
     "slug": "FinTech",
     "version": "1.0.0",
+    "extra": {
+      "react-native-google-mobile-ads": {
+        "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+        "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+      }
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fintech",
