@@ -10,6 +10,8 @@ import HomeScreen from '../screens/HomeScreen';
 import QuizScreen from '../screens/QuizScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import BookmarkScreen from '../screens/BookmarkScreen';
+import LearningPathScreen from '../screens/LearningPathScreen';
+import LessonViewScreen from '../screens/LessonViewScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator();
@@ -72,6 +74,9 @@ const AppNavigator = () => {
           component={QuizScreen} 
           options={{ presentation: 'fullScreenModal' }} 
         />
+        
+        <Stack.Screen name="LearningPath" component={LearningPathScreen} /> 
+        <Stack.Screen name="LessonView" component={LessonViewScreen} />
       </Stack.Navigator>
   );
 };

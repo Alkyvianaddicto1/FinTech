@@ -21,11 +21,15 @@ const CATEGORIES = [
 
 const HomeScreen: React.FC<Props> = ({ navigation }) => {
   
-  const handleSelectCategory = (categoryId: string) => {
+  const handleSelectCategory = (categoryId: string, categoryName: string) => {
     // Navigate to a "LearningPath" screen (we will create this next)
     // For now, let's assume it goes to a screen that lists the 60-second lessons
     console.log("Selected Category:", categoryId);
-    // navigation.navigate('LearningPath', { categoryId }); 
+
+    navigation.navigate('LearningPath', { 
+      categoryId: categoryId,
+      categoryName: categoryName
+     }); 
   };
 
   return (
@@ -36,7 +40,8 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity 
           key={item.id} 
           style={styles.categoryCard}
-          onPress={() => handleSelectCategory(item.id)}
+          // Pass both ID and Name to the function
+          onPress={() => handleSelectCategory(item.id, item.title)}
           activeOpacity={0.7}
         >
           <View style={styles.cardTop}>
