@@ -144,3 +144,86 @@ create index if not exists idx_progress_user_completed_at
 create index if not exists idx_bookmarks_user_created_at
   on public.bookmarks (user_id, created_at desc);
 
+-- FUNCTION: complete_lesson
+-- Handles progress upsert, points, and streak updates in a single transaction.
+create or replace function public.complete_lesson(p_lesson_id uuid, p_quiz_correct boolean)
+returns jsonb
+language plpgsql
+security definer
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_user record;
+  v_today date := (now() at time zone 'utc')::date;
+  v_last_active_date date;
+  v_new_streak integer;
+  v_daily_streak_points integer := 0;
+  v_base_points integer := 5;
+  v_quiz_points integer := case when p_quiz_correct then 10 else 0 end;
+  v_total_points_delta integer;
+  v_progress record;
+begin
+  if v_user_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  select * into v_user
+  from public.users
+  where id = v_user_id
+  for update;
+
+  if not found then
+    insert into public.users (id, email)
+    values (v_user_id, coalesce((select email from auth.users where id = v_user_id), ''))
+    returning * into v_user;
+  end if;
+
+  if v_user.last_active_at is null then
+    v_new_streak := 1;
+    v_daily_streak_points := 20;
+  else
+    v_last_active_date := (v_user.last_active_at at time zone 'utc')::date;
+    if v_last_active_date = v_today then
+      v_new_streak := v_user.streak;
+      v_daily_streak_points := 0;
+    elsif v_last_active_date = v_today - 1 then
+      v_new_streak := v_user.streak + 1;
+      v_daily_streak_points := 20;
+    else
+      v_new_streak := 1;
+      v_daily_streak_points := 20;
+    end if;
+  end if;
+
+  v_total_points_delta := v_base_points + v_quiz_points + v_daily_streak_points;
+
+  update public.users
+  set
+    points = points + v_total_points_delta,
+    streak = v_new_streak,
+    last_active_at = now()
+  where id = v_user_id
+  returning * into v_user;
+
+  insert into public.progress (user_id, lesson_id, completed, quiz_correct, points_earned, completed_at)
+  values (v_user_id, p_lesson_id, true, p_quiz_correct, v_total_points_delta, now())
+  on conflict (user_id, lesson_id) do update
+    set completed = true,
+        quiz_correct = excluded.quiz_correct,
+        points_earned = excluded.points_earned,
+        completed_at = excluded.completed_at
+  returning * into v_progress;
+
+  return jsonb_build_object(
+    'user', jsonb_build_object(
+      'id', v_user.id,
+      'email', v_user.email,
+      'name', v_user.name,
+      'points', v_user.points,
+      'streak', v_user.streak
+    ),
+    'progress', to_jsonb(v_progress)
+  );
+end;
+$$;
+

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -8,11 +8,25 @@ import type { Lesson } from '@/src/store/lessonStore';
 type Props = {
   lesson: Lesson;
   onPress: () => void;
+  isPremiumUnlocked?: boolean;
 };
 
-export function LessonCard({ lesson, onPress }: Props) {
+export function LessonCard({ lesson, onPress, isPremiumUnlocked }: Props) {
+  const locked = lesson.is_premium && !isPremiumUnlocked;
+
+  const handlePress = () => {
+    if (locked) {
+      Alert.alert(
+        'Premium lesson',
+        'This is a premium lesson. Subscribe to unlock all advanced content.'
+      );
+      return;
+    }
+    onPress();
+  };
+
   return (
-    <TouchableOpacity style={styles.touchable} activeOpacity={0.9} onPress={onPress}>
+    <TouchableOpacity style={styles.touchable} activeOpacity={0.9} onPress={handlePress}>
       <ThemedView style={styles.card}>
         {lesson.image_url ? (
           <Image source={{ uri: lesson.image_url }} style={styles.image} contentFit="cover" />
@@ -28,7 +42,9 @@ export function LessonCard({ lesson, onPress }: Props) {
               s
             </ThemedText>
             <ThemedText>{lesson.category}</ThemedText>
-            {lesson.is_premium ? <ThemedText type="defaultSemiBold">Premium</ThemedText> : null}
+            {lesson.is_premium ? (
+              <ThemedText type="defaultSemiBold">{locked ? 'Locked' : 'Premium'}</ThemedText>
+            ) : null}
           </View>
         </View>
       </ThemedView>
@@ -59,4 +75,5 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 });
+
 

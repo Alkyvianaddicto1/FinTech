@@ -7,6 +7,8 @@ import { ThemedView } from '@/components/themed-view';
 import { QuizCard } from '@/src/components/QuizCard';
 import type { Lesson } from '@/src/store/lessonStore';
 import { supabase } from '@/src/services/supabaseClient';
+import { useUserStore } from '@/src/store/userStore';
+import { scheduleDailyReminderIfNeeded } from '@/src/services/notifications';
 
 export default function QuizScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -14,6 +16,7 @@ export default function QuizScreen() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { refreshProfile } = useUserStore();
 
   useEffect(() => {
     const loadLesson = async () => {
@@ -44,17 +47,24 @@ export default function QuizScreen() {
     const correctIndex = lesson.content.quiz?.correctIndex ?? -1;
     const quizCorrect = selectedIndex === correctIndex;
 
-    setSubmitting(true);
-    const { error } = await supabase.from('progress').upsert({
-      lesson_id: lesson.id,
-      completed: true,
-      quiz_correct: quizCorrect,
-      completed_at: new Date().toISOString(),
-    });
-    setSubmitting(false);
+    try {
+      setSubmitting(true);
+      const { error } = await supabase.rpc('complete_lesson', {
+        p_lesson_id: lesson.id,
+        p_quiz_correct: quizCorrect,
+      });
+      setSubmitting(false);
 
-    if (error) {
-      Alert.alert('Error', 'Could not save your answer.');
+      if (error) {
+        Alert.alert('Error', 'Could not save your answer.');
+        return;
+      }
+
+      await refreshProfile();
+      await scheduleDailyReminderIfNeeded();
+    } catch {
+      setSubmitting(false);
+      Alert.alert('Error', 'Something went wrong.');
       return;
     }
 

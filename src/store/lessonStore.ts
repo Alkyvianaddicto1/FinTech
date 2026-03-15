@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { supabase } from '@/src/services/supabaseClient';
+import { loadLessonsFromCache, saveLessonsToCache } from '@/src/services/offline';
 
 export type Lesson = {
   id: string;
@@ -36,6 +37,11 @@ export const useLessonStore = create<LessonState>((set) => ({
   fetchFeed: async () => {
     set({ loading: true, error: undefined });
 
+    const cached = await loadLessonsFromCache();
+    if (cached && cached.length > 0) {
+      set({ lessons: cached, loading: false });
+    }
+
     const { data, error } = await supabase
       .from('lessons')
       .select('*')
@@ -46,7 +52,9 @@ export const useLessonStore = create<LessonState>((set) => ({
     if (error) {
       // eslint-disable-next-line no-console
       console.error('Failed to load lessons', error);
-      set({ loading: false, error: 'Failed to load lessons.' });
+      if (!cached) {
+        set({ loading: false, error: 'Failed to load lessons.' });
+      }
       return;
     }
 
@@ -63,6 +71,7 @@ export const useLessonStore = create<LessonState>((set) => ({
       })) ?? [];
 
     set({ lessons: normalized, loading: false });
+    await saveLessonsToCache(normalized);
   },
 }));
 

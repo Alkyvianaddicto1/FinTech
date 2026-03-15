@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { LessonCard } from '@/src/components/LessonCard';
 import { useLessonStore } from '@/src/store/lessonStore';
+import { AdMobBanner, ENABLE_ADS, BANNER_AD_UNIT_ID } from '@/src/services/adService';
 
 const { height } = Dimensions.get('window');
 
@@ -56,6 +57,11 @@ export default function HomeScreen() {
           </View>
         )}
       />
+      {ENABLE_ADS && (
+        <View style={styles.bannerContainer}>
+          <AdMobBanner bannerSize="smartBannerPortrait" adUnitID={BANNER_AD_UNIT_ID} />
+        </View>
+      )}
     </ThemedView>
   );
 }
@@ -73,6 +79,12 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     textAlign: 'center',
+  },
+  bannerContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
 });
 

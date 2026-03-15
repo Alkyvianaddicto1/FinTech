@@ -7,11 +7,15 @@ import { ThemedView } from '@/components/themed-view';
 import { LessonCard } from '@/src/components/LessonCard';
 import type { Lesson } from '@/src/store/lessonStore';
 import { supabase } from '@/src/services/supabaseClient';
+import { useUserStore } from '@/src/store/userStore';
+import { scheduleDailyReminderIfNeeded } from '@/src/services/notifications';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [loading, setLoading] = useState(true);
+  const [completing, setCompleting] = useState(false);
+  const { refreshProfile } = useUserStore();
 
   useEffect(() => {
     const loadLesson = async () => {
@@ -75,6 +79,31 @@ export default function LessonScreen() {
             </ThemedText>
           </View>
         ) : null}
+
+        <View style={styles.completeRow}>
+          <ThemedText
+            type="link"
+            onPress={async () => {
+              if (completing) return;
+              try {
+                setCompleting(true);
+                const { error } = await supabase.rpc('complete_lesson', {
+                  p_lesson_id: lesson.id,
+                  p_quiz_correct: null,
+                });
+                setCompleting(false);
+                if (error) {
+                  return;
+                }
+                await refreshProfile();
+                await scheduleDailyReminderIfNeeded();
+              } catch {
+                setCompleting(false);
+              }
+            }}>
+            {completing ? 'Marking as done…' : 'Mark lesson as done'}
+          </ThemedText>
+        </View>
       </ThemedView>
     </ScrollView>
   );
@@ -101,6 +130,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  completeRow: {
+    marginTop: 24,
   },
 });
 
